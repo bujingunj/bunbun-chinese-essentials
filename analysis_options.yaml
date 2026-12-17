@@ -1,0 +1,7 @@
+analyzer:
+  errors:
+    avoid_print: ignore
+    deprecated_member_use: ignore
+  exclude:
+    - build/**
+    - web/**
