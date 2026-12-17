@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_tts/flutter_tts.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import 'phone_frame.dart';
@@ -6,6 +7,19 @@ import 'phone_frame.dart';
 const _red = Color(0xFF711F33);
 const _ink = Color(0xFF10172F);
 const _cream = Color(0xFFF7F8FC);
+const _logoNavy = Color(0xFF050C26);
+
+TextStyle _pageTitleStyle({
+  required double fontSize,
+  Color color = _ink,
+  double height = 1.12,
+}) => TextStyle(
+  fontFamily: 'Georgia',
+  fontSize: fontSize,
+  fontWeight: FontWeight.w600,
+  height: height,
+  color: color,
+);
 
 void main() {
   runApp(const PhoneFrame(enabled: true, child: BunBunApp()));
@@ -45,12 +59,21 @@ class _BunBunHomeState extends State<BunBunHome> {
   int _screen = 0;
   bool _registerMode = false;
   bool _obscurePassword = true;
+  final _authFormKey = GlobalKey<FormState>();
   String _level = 'HSK1';
   String _levelName = 'Анхан шат';
   int _lesson = 1;
   int _selectedSection = 0;
   bool _bookQrMode = false;
   String? _bookQrCode;
+  final FlutterTts _tts = FlutterTts();
+
+  Future<void> _speakChinese(String text) async {
+    await _tts.stop();
+    await _tts.setLanguage('zh-CN');
+    await _tts.setSpeechRate(0.42);
+    await _tts.speak(text);
+  }
 
   void _openLevel(String level, String name) {
     setState(() {
@@ -197,9 +220,30 @@ class _BunBunHomeState extends State<BunBunHome> {
     const lessons = <int, List<_HskSection>>{
       1: [
         _HskSection('Шинэ үгс', 'Мэндчилгээний үгс', Icons.translate_rounded, [
-          _HskTask('你好', 'nǐ hǎo', 'Сайн уу'),
-          _HskTask('谢谢', 'xièxie', 'Баярлалаа'),
-          _HskTask('再见', 'zàijiàn', 'Баяртай'),
+          _HskTask(
+            '你好',
+            'nǐ hǎo',
+            'Сайн уу; уулзахдаа хэлдэг мэндчилгээ.',
+            exampleHanzi: '你好！',
+            examplePinyin: 'Nǐ hǎo!',
+            exampleMeaning: 'Сайн уу!',
+          ),
+          _HskTask(
+            '谢谢',
+            'xièxie',
+            'Баярлалаа; талархлаа илэрхийлэхэд хэрэглэнэ.',
+            exampleHanzi: '谢谢你！',
+            examplePinyin: 'Xièxie nǐ!',
+            exampleMeaning: 'Чамд баярлалаа!',
+          ),
+          _HskTask(
+            '再见',
+            'zàijiàn',
+            'Баяртай; салахдаа хэлдэг үг.',
+            exampleHanzi: '再见，明天见！',
+            examplePinyin: 'Zàijiàn, míngtiān jiàn!',
+            exampleMeaning: 'Баяртай, маргааш уулзъя!',
+          ),
         ]),
         _HskSection(
           'Сонсгол',
@@ -234,9 +278,30 @@ class _BunBunHomeState extends State<BunBunHome> {
       ],
       2: [
         _HskSection('Шинэ үгс', 'Асуултын үгс', Icons.translate_rounded, [
-          _HskTask('你', 'nǐ', 'Чи'),
-          _HskTask('我', 'wǒ', 'Би'),
-          _HskTask('什么', 'shénme', 'Юу'),
+          _HskTask(
+            '你',
+            'nǐ',
+            'Чи; ярьж буй хүнээ заана. Илүү хүндэтгэлтэй хэлбэр нь 您.',
+            exampleHanzi: '你叫什么名字？',
+            examplePinyin: 'Nǐ jiào shénme míngzi?',
+            exampleMeaning: 'Чамайг хэн гэдэг вэ?',
+          ),
+          _HskTask(
+            '我',
+            'wǒ',
+            'Би; өөрийгөө зааж ярихад хэрэглэнэ.',
+            exampleHanzi: '我叫王明。',
+            examplePinyin: 'Wǒ jiào Wáng Míng.',
+            exampleMeaning: 'Намайг Ван Мин гэдэг.',
+          ),
+          _HskTask(
+            '什么',
+            'shénme',
+            'Юу; юм, зүйл асуухад хэрэглэдэг асуух үг.',
+            exampleHanzi: '这是什么？',
+            examplePinyin: 'Zhè shì shénme?',
+            exampleMeaning: 'Энэ юу вэ?',
+          ),
         ]),
         _HskSection(
           'Сонсгол',
@@ -260,9 +325,30 @@ class _BunBunHomeState extends State<BunBunHome> {
           'Түүнийг, түүнийг илэрхийлэх үгс',
           Icons.translate_rounded,
           [
-            _HskTask('他', 'tā', 'Тэр (эрэгтэй)'),
-            _HskTask('她', 'tā', 'Тэр (эмэгтэй)'),
-            _HskTask('吗', 'ma', 'Асуух тэмдэг'),
+            _HskTask(
+              '他',
+              'tā',
+              'Тэр (эрэгтэй); өгүүлбэрт эрэгтэй хүнийг заана.',
+              exampleHanzi: '他是老师。',
+              examplePinyin: 'Tā shì lǎoshī.',
+              exampleMeaning: 'Тэр багш.',
+            ),
+            _HskTask(
+              '她',
+              'tā',
+              'Тэр (эмэгтэй); дуудлага нь 他-тай ижил.',
+              exampleHanzi: '她是学生。',
+              examplePinyin: 'Tā shì xuésheng.',
+              exampleMeaning: 'Тэр сурагч.',
+            ),
+            _HskTask(
+              '吗',
+              'ma',
+              'Тийм/үгүй хариулттай асуулт үүсгэхэд өгүүлбэрийн төгсгөлд орно.',
+              exampleHanzi: '你是老师吗？',
+              examplePinyin: 'Nǐ shì lǎoshī ma?',
+              exampleMeaning: 'Та багш уу?',
+            ),
           ],
         ),
         _HskSection(
@@ -283,9 +369,30 @@ class _BunBunHomeState extends State<BunBunHome> {
       ],
       4: [
         _HskSection('Шинэ үгс', 'Гэр бүл', Icons.translate_rounded, [
-          _HskTask('爸爸', 'bàba', 'Аав'),
-          _HskTask('妈妈', 'māma', 'Ээж'),
-          _HskTask('朋友', 'péngyou', 'Найз'),
+          _HskTask(
+            '爸爸',
+            'bàba',
+            'Аав; эцгийг өдөр тутам дуудах хэлбэр.',
+            exampleHanzi: '这是我爸爸。',
+            examplePinyin: 'Zhè shì wǒ bàba.',
+            exampleMeaning: 'Энэ бол миний аав.',
+          ),
+          _HskTask(
+            '妈妈',
+            'māma',
+            'Ээж; эхийг өдөр тутам дуудах хэлбэр.',
+            exampleHanzi: '我妈妈很好。',
+            examplePinyin: 'Wǒ māma hěn hǎo.',
+            exampleMeaning: 'Миний ээж сайн.',
+          ),
+          _HskTask(
+            '朋友',
+            'péngyou',
+            'Найз; нөхөрлөж, дотно харилцаатай хүн.',
+            exampleHanzi: '他是我的朋友。',
+            examplePinyin: 'Tā shì wǒ de péngyou.',
+            exampleMeaning: 'Тэр бол миний найз.',
+          ),
         ]),
         _HskSection(
           'Сонсгол',
@@ -314,9 +421,30 @@ class _BunBunHomeState extends State<BunBunHome> {
       ],
       5: [
         _HskSection('Шинэ үгс', 'Цаг хугацаа', Icons.translate_rounded, [
-          _HskTask('今天', 'jīntiān', 'Өнөөдөр'),
-          _HskTask('明天', 'míngtiān', 'Маргааш'),
-          _HskTask('现在', 'xiànzài', 'Одоо'),
+          _HskTask(
+            '今天',
+            'jīntiān',
+            'Өнөөдөр; тухайн өдрийг заана.',
+            exampleHanzi: '今天我有课。',
+            examplePinyin: 'Jīntiān wǒ yǒu kè.',
+            exampleMeaning: 'Өнөөдөр би хичээлтэй.',
+          ),
+          _HskTask(
+            '明天',
+            'míngtiān',
+            'Маргааш; өнөөдрийн дараах өдөр.',
+            exampleHanzi: '明天见！',
+            examplePinyin: 'Míngtiān jiàn!',
+            exampleMeaning: 'Маргааш уулзъя!',
+          ),
+          _HskTask(
+            '现在',
+            'xiànzài',
+            'Одоо; яг энэ цаг мөчийг хэлнэ.',
+            exampleHanzi: '现在几点？',
+            examplePinyin: 'Xiànzài jǐ diǎn?',
+            exampleMeaning: 'Одоо хэдэн цаг вэ?',
+          ),
         ]),
         _HskSection('Сонсгол', 'Цагийг сонсоорой', Icons.headphones_rounded, [
           _HskTask('现在几点？', 'Xiànzài jǐ diǎn?', 'Одоо хэдэн цаг вэ?'),
@@ -341,9 +469,30 @@ class _BunBunHomeState extends State<BunBunHome> {
       ],
       6: [
         _HskSection('Шинэ үгс', 'Тоо, тоолол', Icons.translate_rounded, [
-          _HskTask('一', 'yī', 'Нэг'),
-          _HskTask('二', 'èr', 'Хоёр'),
-          _HskTask('十', 'shí', 'Арав'),
+          _HskTask(
+            '一',
+            'yī',
+            'Нэг; тоо болон дарааллыг илэрхийлнэ.',
+            exampleHanzi: '一个人。',
+            examplePinyin: 'Yí ge rén.',
+            exampleMeaning: 'Нэг хүн.',
+          ),
+          _HskTask(
+            '二',
+            'èr',
+            'Хоёр; тоо болон дарааллыг илэрхийлнэ.',
+            exampleHanzi: '二月。',
+            examplePinyin: 'Èr yuè.',
+            exampleMeaning: 'Хоёрдугаар сар.',
+          ),
+          _HskTask(
+            '十',
+            'shí',
+            'Арав; 10 гэсэн тоо.',
+            exampleHanzi: '十块。',
+            examplePinyin: 'Shí kuài.',
+            exampleMeaning: 'Арван юань.',
+          ),
         ]),
         _HskSection('Сонсгол', 'Тоог сонсоод сонго', Icons.headphones_rounded, [
           _HskTask('一二三四五', 'yī èr sān sì wǔ', '1–5'),
@@ -360,9 +509,30 @@ class _BunBunHomeState extends State<BunBunHome> {
       ],
       7: [
         _HskSection('Шинэ үгс', 'Хоолны үгс', Icons.translate_rounded, [
-          _HskTask('吃', 'chī', 'Идэх'),
-          _HskTask('喝', 'hē', 'Уух'),
-          _HskTask('茶', 'chá', 'Цай'),
+          _HskTask(
+            '吃',
+            'chī',
+            'Идэх; хоол хүнс хэрэглэх үйлдэл.',
+            exampleHanzi: '我想吃米饭。',
+            examplePinyin: 'Wǒ xiǎng chī mǐfàn.',
+            exampleMeaning: 'Би будаа идмээр байна.',
+          ),
+          _HskTask(
+            '喝',
+            'hē',
+            'Уух; шингэн зүйл хэрэглэх үйлдэл.',
+            exampleHanzi: '你喝什么？',
+            examplePinyin: 'Nǐ hē shénme?',
+            exampleMeaning: 'Чи юу уух вэ?',
+          ),
+          _HskTask(
+            '茶',
+            'chá',
+            'Цай; цайны ундаа.',
+            exampleHanzi: '我喝茶。',
+            examplePinyin: 'Wǒ hē chá.',
+            exampleMeaning: 'Би цай ууна.',
+          ),
         ]),
         _HskSection('Сонсгол', 'Хоолны захиалга', Icons.headphones_rounded, [
           _HskTask('我要喝茶。', 'Wǒ yào hē chá.', 'Би цай уумаар байна'),
@@ -379,9 +549,30 @@ class _BunBunHomeState extends State<BunBunHome> {
       ],
       8: [
         _HskSection('Шинэ үгс', 'Газрын байрлал', Icons.translate_rounded, [
-          _HskTask('在', 'zài', 'Байх'),
-          _HskTask('这里', 'zhèlǐ', 'Энд'),
-          _HskTask('哪儿', 'nǎr', 'Хаа?'),
+          _HskTask(
+            '在',
+            'zài',
+            'Байх; хүн эсвэл зүйл хаана байгааг хэлнэ.',
+            exampleHanzi: '我在学校。',
+            examplePinyin: 'Wǒ zài xuéxiào.',
+            exampleMeaning: 'Би сургуульд байна.',
+          ),
+          _HskTask(
+            '这里',
+            'zhèlǐ',
+            'Энд; ярьж буй хүний ойр байгаа газрыг заана.',
+            exampleHanzi: '在这里。',
+            examplePinyin: 'Zài zhèlǐ.',
+            exampleMeaning: 'Энд байна.',
+          ),
+          _HskTask(
+            '哪儿',
+            'nǎr',
+            'Хаана; байршил асуухад хэрэглэнэ.',
+            exampleHanzi: '你在哪儿？',
+            examplePinyin: 'Nǐ zài nǎr?',
+            exampleMeaning: 'Чи хаана байна?',
+          ),
         ]),
         _HskSection(
           'Сонсгол',
@@ -401,9 +592,30 @@ class _BunBunHomeState extends State<BunBunHome> {
       ],
       9: [
         _HskSection('Шинэ үгс', 'Дэлгүүр хэсэх', Icons.translate_rounded, [
-          _HskTask('买', 'mǎi', 'Авах'),
-          _HskTask('多少', 'duōshao', 'Хэдэн'),
-          _HskTask('块', 'kuài', 'Юань'),
+          _HskTask(
+            '买',
+            'mǎi',
+            'Худалдаж авах; мөнгө төлж зүйл авах үйлдэл.',
+            exampleHanzi: '我要买一杯咖啡。',
+            examplePinyin: 'Wǒ yào mǎi yì bēi kāfēi.',
+            exampleMeaning: 'Би нэг аяга кофе авъя.',
+          ),
+          _HskTask(
+            '多少',
+            'duōshao',
+            'Хэд, хэр их; тоо хэмжээ эсвэл үнийг асууна.',
+            exampleHanzi: '这个多少钱？',
+            examplePinyin: 'Zhège duōshao qián?',
+            exampleMeaning: 'Энэ хэдэн юань вэ?',
+          ),
+          _HskTask(
+            '块',
+            'kuài',
+            'Юань; мөнгөний үнийг ярианы хэлэнд тоолох нэгж.',
+            exampleHanzi: '十块。',
+            examplePinyin: 'Shí kuài.',
+            exampleMeaning: 'Арван юань.',
+          ),
         ]),
         _HskSection(
           'Сонсгол',
@@ -436,9 +648,30 @@ class _BunBunHomeState extends State<BunBunHome> {
           '10-р хичээлийн давтлага',
           Icons.translate_rounded,
           [
-            _HskTask('会', 'huì', 'Мэдэх/болох'),
-            _HskTask('能', 'néng', 'Чадна'),
-            _HskTask('喜欢', 'xǐhuan', 'Дуртай'),
+            _HskTask(
+              '会',
+              'huì',
+              'Сурч эзэмшсэн чадварыг илэрхийлнэ; “чаддаг”.',
+              exampleHanzi: '你会说汉语吗？',
+              examplePinyin: 'Nǐ huì shuō Hànyǔ ma?',
+              exampleMeaning: 'Чи хятад хэл ярьж чаддаг уу?',
+            ),
+            _HskTask(
+              '能',
+              'néng',
+              'Боломж эсвэл нөхцөлөөс шалтгаалсан чадварыг илэрхийлнэ.',
+              exampleHanzi: '我能说一点儿。',
+              examplePinyin: 'Wǒ néng shuō yìdiǎnr.',
+              exampleMeaning: 'Би жаахан ярьж чадна.',
+            ),
+            _HskTask(
+              '喜欢',
+              'xǐhuan',
+              'Дуртай байх; хүн, зүйл эсвэл үйлдэлд таатай хандах.',
+              exampleHanzi: '我喜欢喝茶。',
+              examplePinyin: 'Wǒ xǐhuan hē chá.',
+              exampleMeaning: 'Би цай уух дуртай.',
+            ),
           ],
         ),
         _HskSection(
@@ -483,7 +716,7 @@ class _BunBunHomeState extends State<BunBunHome> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _screen == 0 ? _ink : (_screen == 1 ? _ink : _cream),
+      backgroundColor: _screen == 0 || _screen == 1 ? _logoNavy : _cream,
       floatingActionButton: _screen == 0
           ? null
           : FloatingActionButton.extended(
@@ -519,7 +752,7 @@ class _BunBunHomeState extends State<BunBunHome> {
     return SafeArea(
       bottom: false,
       child: ColoredBox(
-        color: _ink,
+        color: _logoNavy,
         child: Column(
           children: [
             Expanded(
@@ -565,15 +798,9 @@ class _BunBunHomeState extends State<BunBunHome> {
                         ],
                       ),
                       const SizedBox(height: 4),
-                      const Text(
+                      Text(
                         'Тавтай\nморилно уу',
-                        style: TextStyle(
-                          fontFamily: 'serif',
-                          fontSize: 33,
-                          height: 1.28,
-                          color: _ink,
-                          letterSpacing: -1,
-                        ),
+                        style: _pageTitleStyle(fontSize: 35, height: 1.16),
                       ),
                       const SizedBox(height: 4),
                       Text(
@@ -589,25 +816,58 @@ class _BunBunHomeState extends State<BunBunHome> {
                       const SizedBox(height: 12),
                       if (_registerMode)
                         _AuthField(label: 'Нэр', hint: 'Таны нэр'),
-                      const _AuthField(
-                        label: 'И-мэйл',
-                        hint: 'name@example.com',
-                      ),
-                      _AuthField(
-                        label: 'Нууц үг',
-                        hint: 'Нууц үгээ оруулна уу',
-                        obscure: _obscurePassword,
-                        suffix: IconButton(
-                          onPressed: () => setState(
-                            () => _obscurePassword = !_obscurePassword,
-                          ),
-                          icon: Icon(
-                            _obscurePassword
-                                ? Icons.visibility_outlined
-                                : Icons.visibility_off_outlined,
-                            size: 20,
-                            color: const Color(0xFF6D605D),
-                          ),
+                      Form(
+                        key: _authFormKey,
+                        child: Column(
+                          children: [
+                            _AuthField(
+                              label: 'И-мэйл',
+                              hint: 'name@example.com',
+                              keyboardType: TextInputType.emailAddress,
+                              validator: (value) {
+                                final email = value?.trim() ?? '';
+                                if (email.isEmpty) {
+                                  return 'И-мэйл хаягаа оруулна уу';
+                                }
+                                if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                                    .hasMatch(email)) {
+                                  return 'Зөв и-мэйл хаяг оруулна уу';
+                                }
+                                return null;
+                              },
+                            ),
+                            _AuthField(
+                              label: _registerMode
+                                  ? 'Нууц үг үүсгэх'
+                                  : 'Нууц үг',
+                              hint: _registerMode
+                                  ? 'Дор хаяж 8 тэмдэгт'
+                                  : 'Нууц үгээ оруулна уу',
+                              obscure: _obscurePassword,
+                              suffix: IconButton(
+                                onPressed: () => setState(
+                                  () => _obscurePassword = !_obscurePassword,
+                                ),
+                                icon: Icon(
+                                  _obscurePassword
+                                      ? Icons.visibility_outlined
+                                      : Icons.visibility_off_outlined,
+                                  size: 20,
+                                  color: const Color(0xFF6D605D),
+                                ),
+                              ),
+                              validator: (value) {
+                                final password = value ?? '';
+                                if (password.isEmpty) {
+                                  return 'Нууц үгээ оруулна уу';
+                                }
+                                if (_registerMode && password.length < 8) {
+                                  return 'Нууц үг дор хаяж 8 тэмдэгт байх ёстой';
+                                }
+                                return null;
+                              },
+                            ),
+                          ],
                         ),
                       ),
                       if (!_registerMode)
@@ -629,7 +889,10 @@ class _BunBunHomeState extends State<BunBunHome> {
                         width: double.infinity,
                         height: 52,
                         child: FilledButton(
-                          onPressed: () => setState(() => _screen = 1),
+                          onPressed: () {
+                            if (!_authFormKey.currentState!.validate()) return;
+                            setState(() => _screen = 1);
+                          },
                           style: FilledButton.styleFrom(
                             backgroundColor: _red,
                             foregroundColor: const Color(0xFFFFF6E7),
@@ -691,42 +954,59 @@ class _BunBunHomeState extends State<BunBunHome> {
     return SafeArea(
       bottom: false,
       child: Container(
-        color: _ink,
+        color: _logoNavy,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 12, 24, 8),
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
               child: Row(
                 children: [
-                  Image.asset(
-                    'assets/bunbunlogo.PNG',
-                    width: 84,
-                    height: 84,
-                    fit: BoxFit.contain,
+                  ClipRect(
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      widthFactor: .62,
+                      heightFactor: .56,
+                      child: Image.asset(
+                        'assets/bunbunlogo.PNG',
+                        width: 148,
+                        height: 148,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
                   ),
-                  const SizedBox(width: 10),
-                  const Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'BunBun',
-                        style: TextStyle(
-                          fontFamily: 'serif',
-                          color: Colors.white,
-                          fontSize: 28,
-                          height: 1,
+                  const SizedBox(width: 14),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          'BunBun',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontFamily: 'Georgia',
+                            color: Color(0xFFFFF6E7),
+                            fontSize: 34,
+                            fontWeight: FontWeight.w600,
+                            height: 1.05,
+                          ),
                         ),
-                      ),
-                      Text(
-                        'Chinese Essentials',
-                        style: TextStyle(
-                          color: Color(0xFFD6D6D6),
-                          fontSize: 12,
-                          letterSpacing: 1,
+                        SizedBox(height: 5),
+                        Text(
+                          'CHINESE ESSENTIALS',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: Color(0xFFE2D7C8),
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            height: 1.2,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -743,15 +1023,9 @@ class _BunBunHomeState extends State<BunBunHome> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Хэл сурахад\nбэлэн үү?',
-                        style: TextStyle(
-                          fontFamily: 'serif',
-                          fontSize: 38,
-                          height: 1.05,
-                          color: _ink,
-                          letterSpacing: -1.5,
-                        ),
+                        style: _pageTitleStyle(fontSize: 39, height: 1.08),
                       ),
                       const SizedBox(height: 10),
                       const Text(
@@ -763,39 +1037,30 @@ class _BunBunHomeState extends State<BunBunHome> {
                         ),
                       ),
                       const SizedBox(height: 22),
-                      const Text(
-                        'СУРАХ ХЭЛБЭРЭЭ СОНГОНО УУ',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 1.4,
-                          color: Color(0xFF68172D),
-                        ),
+                      Text(
+                        'Сурах хэлбэр',
+                        style: _pageTitleStyle(fontSize: 20),
                       ),
-                      const SizedBox(height: 10),
-                      Row(
+                      const SizedBox(height: 12),
+                      Column(
                         children: [
-                          Expanded(
-                            child: _LearningModeCard(
-                              icon: Icons.menu_book_rounded,
-                              title: 'Аппаар дангаараа',
-                              subtitle: 'Түвшин сонгоно',
-                              selected: !_bookQrMode,
-                              onTap: () => setState(() {
-                                _bookQrMode = false;
-                                _bookQrCode = null;
-                              }),
-                            ),
+                          _LearningModeCard(
+                            icon: Icons.menu_book_rounded,
+                            title: 'Аппаар дангаараа',
+                            subtitle: 'Түвшнээ сонгоод суралц',
+                            selected: !_bookQrMode,
+                            onTap: () => setState(() {
+                              _bookQrMode = false;
+                              _bookQrCode = null;
+                            }),
                           ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: _LearningModeCard(
-                              icon: Icons.qr_code_scanner_rounded,
-                              title: 'Номын QR',
-                              subtitle: 'Номоо сканнердех',
-                              selected: _bookQrMode,
-                              onTap: () => setState(() => _bookQrMode = true),
-                            ),
+                          const SizedBox(height: 12),
+                          _LearningModeCard(
+                            icon: Icons.qr_code_scanner_rounded,
+                            title: 'Номын QR код',
+                            subtitle: 'Номоо уншуулж үргэлжлүүл',
+                            selected: _bookQrMode,
+                            onTap: () => setState(() => _bookQrMode = true),
                           ),
                         ],
                       ),
@@ -959,13 +1224,7 @@ class _BunBunHomeState extends State<BunBunHome> {
               const SizedBox(height: 24),
               Text(
                 '$_level түвшин',
-                style: const TextStyle(
-                  fontFamily: 'serif',
-                  fontSize: 39,
-                  height: 1.1,
-                  color: _ink,
-                  letterSpacing: -1.5,
-                ),
+                style: _pageTitleStyle(fontSize: 40, height: 1.1),
               ),
               const SizedBox(height: 7),
               const Text(
@@ -1137,14 +1396,7 @@ class _BunBunHomeState extends State<BunBunHome> {
               ],
             ),
             const SizedBox(height: 24),
-            Text(
-              'Хичээл $_lesson',
-              style: const TextStyle(
-                fontFamily: 'serif',
-                fontSize: 39,
-                color: _ink,
-              ),
-            ),
+            Text('Хичээл $_lesson', style: _pageTitleStyle(fontSize: 40)),
             const SizedBox(height: 7),
             Text(
               _level == 'HSK1'
@@ -1212,6 +1464,8 @@ class _BunBunHomeState extends State<BunBunHome> {
 
   Widget _buildSectionScreen() {
     final section = _hsk1Sections()[_selectedSection];
+    final isVocabulary = section.title == 'Шинэ үгс';
+    final isListening = section.title == 'Сонсгол';
     final accent = switch (_selectedSection) {
       0 => const Color(0xFFB34359),
       1 => const Color(0xFF3477A5),
@@ -1262,12 +1516,7 @@ class _BunBunHomeState extends State<BunBunHome> {
                   const SizedBox(height: 16),
                   Text(
                     section.title,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontFamily: 'serif',
-                      fontSize: 30,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: _pageTitleStyle(fontSize: 32, color: Colors.white),
                   ),
                   const SizedBox(height: 5),
                   Text(
@@ -1430,24 +1679,111 @@ class _BunBunHomeState extends State<BunBunHome> {
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
-                                      task.pinyin,
+                                      'Pinyin · галиг  ${task.pinyin}',
                                       style: TextStyle(
                                         color: accent,
                                         fontSize: 13,
                                         fontWeight: FontWeight.w600,
                                       ),
                                     ),
-                                    const SizedBox(height: 5),
+                                    const SizedBox(height: 10),
+                                    if (isVocabulary) ...[
+                                      const Text(
+                                        'МОНГОЛ УТГА',
+                                        style: TextStyle(
+                                          color: Color(0xFF68708A),
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 3),
+                                    ],
                                     Text(
                                       task.meaning,
                                       style: const TextStyle(
                                         color: Color(0xFF68708A),
                                         fontSize: 14,
+                                        height: 1.4,
                                       ),
                                     ),
+                                    if (isVocabulary &&
+                                        task.exampleHanzi != null) ...[
+                                      const SizedBox(height: 12),
+                                      Container(
+                                        width: double.infinity,
+                                        padding: const EdgeInsets.all(12),
+                                        decoration: BoxDecoration(
+                                          color: accent.withValues(alpha: .07),
+                                          borderRadius: BorderRadius.circular(
+                                            14,
+                                          ),
+                                          border: Border.all(
+                                            color: accent.withValues(
+                                              alpha: .14,
+                                            ),
+                                          ),
+                                        ),
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              'ЖИШЭЭ ӨГҮҮЛБЭР',
+                                              style: TextStyle(
+                                                color: accent,
+                                                fontSize: 10,
+                                                fontWeight: FontWeight.w800,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 6),
+                                            Text(
+                                              task.exampleHanzi!,
+                                              style: const TextStyle(
+                                                color: _ink,
+                                                fontFamily: 'serif',
+                                                fontSize: 18,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 3),
+                                            Text(
+                                              task.examplePinyin ?? '',
+                                              style: TextStyle(
+                                                color: accent,
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 4),
+                                            Text(
+                                              task.exampleMeaning ?? '',
+                                              style: const TextStyle(
+                                                color: Color(0xFF596579),
+                                                fontSize: 13,
+                                                height: 1.35,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
                                   ],
                                 ),
                               ),
+                              if (isListening) ...[
+                                const SizedBox(width: 8),
+                                IconButton.filledTonal(
+                                  tooltip: 'Хятадаар сонсох',
+                                  onPressed: () => _speakChinese(task.hanzi),
+                                  style: IconButton.styleFrom(
+                                    backgroundColor: accent.withValues(
+                                      alpha: .12,
+                                    ),
+                                    foregroundColor: accent,
+                                  ),
+                                  icon: const Icon(Icons.volume_up_rounded),
+                                ),
+                              ],
                             ],
                           ),
                         );
@@ -1578,41 +1914,99 @@ class _LearningModeCard extends StatelessWidget {
     const ink = Color(0xFF070E26);
     const red = Color(0xFF711F33);
     return Material(
-      color: selected ? const Color(0xFFFFF1E7) : Colors.white,
-      borderRadius: BorderRadius.circular(18),
+      color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(20),
         onTap: onTap,
-        child: Container(
-          height: 92,
-          padding: const EdgeInsets.all(12),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          height: 116,
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
+            color: selected ? red : Colors.white,
+            borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: selected ? red : const Color(0xFFDDDFE9),
+              color: selected ? red : const Color(0xFFE2E2E9),
               width: selected ? 1.5 : 1,
             ),
+            boxShadow: selected
+                ? [
+                    BoxShadow(
+                      color: red.withValues(alpha: 0.18),
+                      blurRadius: 20,
+                      offset: const Offset(0, 7),
+                    ),
+                  ]
+                : null,
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          child: Row(
             children: [
-              Icon(icon, size: 26, color: selected ? red : ink),
-              Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                  color: ink,
+              Container(
+                width: 54,
+                height: 54,
+                decoration: BoxDecoration(
+                  color: selected
+                      ? const Color(0xFF8A3B4D)
+                      : const Color(0xFFF1F1F4),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Icon(
+                  icon,
+                  size: 28,
+                  color: selected ? const Color(0xFFFFF6E7) : ink,
                 ),
               ),
-              Text(
-                subtitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 10, color: Color(0xFF68708A)),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        height: 1.2,
+                        color: selected ? const Color(0xFFFFF6E7) : ink,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: selected
+                            ? const Color(0xFFEAD8DB)
+                            : const Color(0xFF68708A),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Container(
+                width: 24,
+                height: 24,
+                decoration: BoxDecoration(
+                  color: selected
+                      ? const Color(0xFFFFF6E7)
+                      : Colors.transparent,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: selected
+                        ? const Color(0xFFFFF6E7)
+                        : const Color(0xFFCACBD4),
+                    width: 1.5,
+                  ),
+                ),
+                child: selected
+                    ? const Icon(Icons.check_rounded, size: 16, color: red)
+                    : null,
               ),
             ],
           ),
@@ -1695,12 +2089,16 @@ class _AuthField extends StatelessWidget {
     required this.hint,
     this.obscure = false,
     this.suffix,
+    this.keyboardType,
+    this.validator,
   });
 
   final String label;
   final String hint;
   final bool obscure;
   final Widget? suffix;
+  final TextInputType? keyboardType;
+  final FormFieldValidator<String>? validator;
 
   @override
   Widget build(BuildContext context) {
@@ -1719,8 +2117,10 @@ class _AuthField extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 5),
-          TextField(
+          TextFormField(
+            keyboardType: keyboardType,
             obscureText: obscure,
+            validator: validator,
             decoration: InputDecoration(
               hintText: hint,
               hintStyle: const TextStyle(
@@ -1822,11 +2222,21 @@ class _DetailItem extends StatelessWidget {
 }
 
 class _HskTask {
-  const _HskTask(this.hanzi, this.pinyin, this.meaning);
+  const _HskTask(
+    this.hanzi,
+    this.pinyin,
+    this.meaning, {
+    this.exampleHanzi,
+    this.examplePinyin,
+    this.exampleMeaning,
+  });
 
   final String hanzi;
   final String pinyin;
   final String meaning;
+  final String? exampleHanzi;
+  final String? examplePinyin;
+  final String? exampleMeaning;
 }
 
 class _HskSection {
@@ -1949,7 +2359,7 @@ class _CharacterAssistantSheet extends StatefulWidget {
 }
 
 class _CharacterAssistantSheetState extends State<_CharacterAssistantSheet> {
-  static const _names = ['Лили', 'Сяомэй'];
+  static const _names = ['Рyби', 'Бүжин'];
   static const _assets = [
     'assets/character_lili.png',
     'assets/character_xiaomei.png',
